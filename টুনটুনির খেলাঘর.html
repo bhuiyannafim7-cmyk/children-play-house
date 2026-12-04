@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>টুনটুনির খেলাঘর</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8f5ff;--card:#fff;--ink:#1f2a44;--blue:#2d7ff9;--green:#2fb463;--red:#f0506e;--sun:#ffc933;--line:#c9e2f7;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13203a;--card:#1d2e52;--ink:#f3f7ff;--line:#34507f}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Hind Siliguri",system-ui,sans-serif;font-weight:500;display:flex;justify-content:center}
+main{width:100%;max-width:520px;padding:16px;text-align:center}
+h1{font-size:2rem;margin:8px 0 4px;font-weight:700}
+p{font-size:1.15rem;margin:6px 0}
+.bar{display:flex;justify-content:space-between;align-items:center;font-size:1.2rem;font-weight:700;margin-bottom:10px}
+.track{flex:1;height:14px;background:var(--line);border-radius:9px;margin:0 12px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--green);border-radius:9px;transition:width .4s}
+.stage{background:var(--card);border-radius:28px;padding:20px 12px;margin:10px 0;border:3px solid var(--line)}
+.big{font-size:7rem;line-height:1.1}
+.dot{width:130px;height:130px;border-radius:50%;margin:8px auto;border:4px solid var(--ink)}
+.q{font-size:1.6rem;font-weight:700;margin:6px 0 0}
+.opts{display:grid;gap:12px;margin-top:14px}
+button{font:inherit;font-weight:700;font-size:1.5rem;color:#fff;background:var(--blue);border:0;border-radius:20px;padding:16px;min-height:64px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+button.sw{color:var(--ink);background:var(--card);border:3px solid var(--line);display:flex;align-items:center;gap:14px;justify-content:center}
+button.sw i{width:34px;height:34px;border-radius:50%;border:3px solid var(--ink);display:inline-block}
+button.ok{background:var(--green)!important;color:#fff;animation:pop .5s}
+button.no{background:var(--red)!important;color:#fff;animation:shake .4s}
+.say{background:var(--sun);color:#1f2a44;font-size:1.2rem;min-height:48px;width:auto;padding:8px 18px;margin-top:8px}
+.msg{font-size:1.5rem;font-weight:700;min-height:2.2rem;margin-top:12px}
+.stars{font-size:3rem;letter-spacing:6px}
+@keyframes pop{50%{transform:scale(1.12)}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+canvas{width:100%;display:block;background:#fff;border-radius:20px;border:3px solid var(--line);touch-action:none}
+#rc{background:#bfe6ff}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.tools button{min-height:48px;font-size:1.1rem;padding:8px 14px}
+.tools button.c{width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;border:3px solid var(--ink)}
+.back{background:var(--sun);color:#1f2a44;font-size:1.1rem;min-height:44px;width:auto;padding:6px 16px;margin-bottom:8px;float:left}
+h1,.bar{clear:both}
+body{background:linear-gradient(180deg,#3d9bff 0%,#8fd3ff 50%,#dff6ff 100%) fixed}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:linear-gradient(180deg,#0b1640,#233b7a 60%,#3b5aa0) fixed}}
+body::before,body::after{content:"☁️";position:fixed;left:-20%;font-size:5rem;opacity:.9;pointer-events:none;animation:drift 45s linear infinite}
+body::before{top:6%}body::after{top:30%;font-size:3.5rem;animation-duration:70s;animation-delay:-30s}
+main{position:relative;z-index:1}
+@keyframes drift{to{transform:translateX(140vw)}}
+@keyframes float{50%{transform:translateY(-12px)}}
+h1{color:#fff;font-size:2.4rem;text-shadow:0 4px 0 #1b63d6,0 10px 16px rgba(0,40,120,.4)}
+.big{filter:drop-shadow(0 12px 8px rgba(0,0,0,.25));animation:float 3s ease-in-out infinite}
+button{background:linear-gradient(180deg,#6cb2ff,#2d7ff9 55%,#1f63d8);box-shadow:0 6px 0 rgba(0,0,0,.28),0 14px 18px rgba(0,30,100,.28);text-shadow:0 2px 0 rgba(0,0,0,.25);position:relative;overflow:hidden}
+button::after{content:"";position:absolute;left:7%;right:7%;top:5%;height:40%;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none}
+.tools button.c::after{display:none}
+.stage{border:4px solid rgba(255,255,255,.75);box-shadow:0 16px 32px rgba(0,40,120,.25)}
+.track{box-shadow:inset 0 2px 5px rgba(0,0,0,.25);background:rgba(255,255,255,.55)}
+.fill{background:linear-gradient(90deg,#ffd23f,#ff8a3d)}
+canvas{border:4px solid #fff;box-shadow:0 16px 32px rgba(0,40,120,.3)}
+.stars{filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
+.msg{text-shadow:0 2px 6px rgba(255,255,255,.7)}
+.av{width:104px;height:104px;margin:0 auto 12px;border-radius:50%;border:5px solid var(--sun);overflow:hidden;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:2.6rem;cursor:pointer;box-shadow:0 8px 16px rgba(0,0,0,.2)}
+.av img{width:100%;height:100%;object-fit:cover}
+#nm{font:inherit;font-size:1.4rem;font-weight:700;text-align:center;width:100%;padding:12px;border-radius:16px;border:3px solid var(--line);background:var(--card);color:var(--ink)}
+#nm:focus-visible{outline:4px solid var(--sun)}
+#hi{font-weight:700;font-size:1.15rem;margin:8px 0 0;min-height:1.6rem}
+.mini{width:42px;height:42px;border-radius:50%;object-fit:cover;border:3px solid var(--sun)}
+.tools button.on{outline:4px solid #fff;transform:scale(1.1)}
+#pav{width:130px;height:130px;font-size:3.4rem;cursor:default}
+.pname{font-size:1.9rem;font-weight:700}
+.rank{font-size:1.3rem;font-weight:700;color:var(--blue)}
+.pt{height:18px;margin:10px 0 0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+.g3{grid-template-columns:repeat(3,1fr)}
+.cell{background:var(--card);border-radius:20px;padding:12px 6px;border:3px solid var(--line);font-weight:700;box-shadow:0 8px 16px rgba(0,40,120,.18)}
+.cell b{display:block;font-size:2rem}
+.cell.bd{font-size:2.4rem}.cell small{display:block;font-size:.85rem}
+.cell.off{opacity:.35;filter:grayscale(1)}
+h2{color:#fff;text-shadow:0 3px 0 #1b63d6;margin:14px 0 0}
+.topbar{display:flex;justify-content:flex-end}
+button.chip{font-size:1rem;min-height:40px;padding:6px 16px;border-radius:999px;background:linear-gradient(180deg,#b394ff,#7a4ae0);box-shadow:0 3px 0 rgba(0,0,0,.28)}
+button.chip::after{border-radius:999px}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+button.mc{aspect-ratio:1;font-size:2.4rem;min-height:0;padding:0}
+button.mc.up{background:var(--card);color:inherit;text-shadow:none}
+.barea{position:relative;height:380px;overflow:hidden;border-radius:24px;background:rgba(255,255,255,.35);border:4px solid #fff;margin-top:10px}
+button.bl{position:absolute;bottom:-90px;width:64px;height:80px;min-height:0;padding:0;border-radius:50% 50% 48% 48%;box-shadow:inset -8px -8px 0 rgba(0,0,0,.15);animation:rise linear forwards}
+@keyframes rise{to{transform:translateY(-520px)}}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.keys button{height:120px;font-size:1.3rem}
+body{background:radial-gradient(circle at 15% 8%,rgba(255,255,255,.6),transparent 38%),radial-gradient(circle at 90% 28%,rgba(255,214,102,.5),transparent 34%),radial-gradient(circle at 50% 100%,rgba(120,90,255,.28),transparent 45%),linear-gradient(180deg,#3d8bff 0%,#79c6ff 48%,#e4f7ff 100%) fixed}
+section{animation:fin .5s ease both}
+@keyframes fin{from{opacity:0;transform:translateY(16px) scale(.98)}}
+@keyframes glow{50%{box-shadow:0 0 0 12px rgba(255,255,255,.3),0 22px 48px rgba(255,160,0,.65)}}
+h1{background:linear-gradient(180deg,#fffbd0 0%,#ffd84a 52%,#ff9d1c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;font-size:2.5rem;letter-spacing:.3px;filter:drop-shadow(0 3px 0 #1a4fb5) drop-shadow(0 10px 14px rgba(0,30,110,.4))}
+#home>p{color:#fff;font-weight:700;font-size:1.25rem;text-shadow:0 2px 10px rgba(0,40,130,.55)}
+.logo{width:150px;height:150px;margin:6px auto 4px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff,#ffeaa8 45%,#ffbd45);display:flex;align-items:center;justify-content:center;font-size:4.8rem;box-shadow:0 0 0 8px rgba(255,255,255,.45),0 18px 40px rgba(255,150,0,.5);animation:float 3s ease-in-out infinite,glow 3s ease-in-out infinite}
+.stage,.cell{background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1.5px solid rgba(255,255,255,.7);box-shadow:0 2px 0 rgba(255,255,255,.6) inset,0 20px 40px rgba(10,40,130,.25)}
+button{border-radius:22px;letter-spacing:.2px;box-shadow:0 6px 0 rgba(0,0,0,.25),0 16px 26px rgba(10,40,120,.3),inset 0 2px 0 rgba(255,255,255,.5)}
+#home .opts{grid-template-columns:1fr 1fr;gap:14px}
+#home .opts button{font-size:1.15rem;min-height:92px;padding:12px 8px;line-height:1.3}
+#home .opts button:last-child{grid-column:1/-1;min-height:64px}
+.tools button{border-radius:999px}
+.back{background:rgba(255,255,255,.88);color:#1f2a44;text-shadow:none;border-radius:999px;box-shadow:0 4px 12px rgba(10,40,130,.25)}
+.back::after{display:none}
+#nm{background:color-mix(in srgb,var(--card) 85%,transparent);box-shadow:inset 0 2px 6px rgba(0,0,0,.1)}
+.av{border-color:#ffd23f;box-shadow:0 0 0 4px rgba(255,255,255,.7),0 10px 22px rgba(10,40,130,.3)}
+canvas{border:5px solid rgba(255,255,255,.92);border-radius:26px;box-shadow:0 22px 44px rgba(10,40,130,.35)}
+.fill{box-shadow:0 0 12px rgba(255,170,40,.7)}
+:root,:root:not([data-theme="light"]){--ink:#fdf3d6;--card:#1a2150;--line:rgba(255,215,120,.35);--bg:#10163a}
+body,:root:not([data-theme="light"]) body{background:radial-gradient(1.5px 1.5px at 20px 30px,rgba(255,255,255,.85),transparent) 0 0/140px 140px,radial-gradient(1px 1px at 90px 80px,rgba(255,225,150,.9),transparent) 0 0/140px 140px,radial-gradient(1.5px 1.5px at 60px 120px,rgba(255,255,255,.6),transparent) 0 0/140px 140px,radial-gradient(circle at 50% -5%,rgba(255,200,80,.38),transparent 45%),radial-gradient(circle at 90% 95%,rgba(150,90,255,.38),transparent 40%),linear-gradient(180deg,#090d2a 0%,#171c52 55%,#2b1b60 100%) fixed;color:var(--ink)}
+body::before,body::after{content:"✨";opacity:.5}
+#home>p{color:#ffe9a8}
+.stage,.cell{background:linear-gradient(160deg,rgba(44,54,120,.88),rgba(18,22,62,.92));border:1.5px solid rgba(255,215,120,.55);box-shadow:inset 0 1px 0 rgba(255,236,170,.35),0 24px 48px rgba(0,0,0,.5)}
+button{background:linear-gradient(180deg,#ffeaa6,#f6c445 45%,#c88a12);color:#2a1a00;text-shadow:0 1px 0 rgba(255,255,255,.5);box-shadow:0 5px 0 #7a4f08,0 16px 28px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.7)}
+#home .opts button,#more .opts button{background:linear-gradient(160deg,#2c3688,#161b50)!important;color:#ffe08a;border:1.5px solid rgba(255,215,120,.6);text-shadow:0 1px 6px rgba(0,0,0,.6);box-shadow:0 7px 0 #080b28,0 18px 30px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,236,170,.4)}
+#home .opts button#start{background:linear-gradient(180deg,#ffeaa6,#f6c445 45%,#c88a12)!important;color:#2a1a00;text-shadow:0 1px 0 rgba(255,255,255,.5);box-shadow:0 7px 0 #7a4f08,0 18px 30px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.7)}
+#lv button{background:rgba(255,255,255,.08)!important;color:#ffe08a;border:1.5px solid rgba(255,215,120,.5);text-shadow:none;box-shadow:none}
+#lv button.on{background:linear-gradient(180deg,#ffeaa6,#f6c445 55%,#c88a12)!important;color:#2a1a00;outline:none;box-shadow:0 0 20px rgba(255,200,60,.75)}
+.back{background:rgba(255,255,255,.1);color:#ffe08a;border:1px solid rgba(255,215,120,.55);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.track{background:rgba(255,255,255,.14)}
+.msg{color:#ffe9a8;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+#nm{background:rgba(255,255,255,.08);color:var(--ink);border:1.5px solid rgba(255,215,120,.55)}
+#nm::placeholder{color:rgba(253,243,214,.55)}
+canvas{border:4px solid #e9bd57;box-shadow:0 0 0 2px rgba(255,236,170,.5),0 24px 48px rgba(0,0,0,.55)}
+h2,.rank{color:#ffd86a;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+#home .opts button#bdaily{background:linear-gradient(180deg,#ffeaa6,#f6c445 45%,#c88a12)!important;color:#2a1a00;font-size:1.35rem;min-height:84px;text-shadow:0 1px 0 rgba(255,255,255,.5);box-shadow:0 7px 0 #7a4f08,0 0 28px rgba(255,200,60,.55),inset 0 2px 0 rgba(255,255,255,.7)}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+  <section id="home">
+    <div class="logo">🐦</div>
+    <h1>টুনটুনির খেলাঘর</h1>
+    <p>খেলতে খেলতে শিখি!</p>
+    <p id="vn" class="hide" style="font-size:.95rem">🔇 এই ডিভাইসে বাংলা কথার ভয়েস পাওয়া যায়নি। ফোনের সেটিংসে Text-to-speech-এ বাংলা ডাউনলোড করলে কথা শোনা যাবে। তবে ঘন্টার শব্দ বাজবে।</p>
+    <div class="stage" id="prof"><label for="ph" class="av"><img id="av" alt="আমার ছবি" class="hide"><span id="avp">📷</span></label><input type="file" id="ph" accept="image/*" hidden><input id="nm" maxlength="14" placeholder="তোমার নাম লেখো" autocomplete="off"><p id="hi"></p></div>
+    <div class="tools" id="lv"><button style="background:#2fb463">🌱 সহজ</button><button style="background:#f0a81c">🌟 মাঝারি</button><button style="background:#f0506e">🔥 কঠিন</button></div>
+    <div class="opts"><button id="bdaily" style="grid-column:1/-1">🌍 দৈনিক চ্যালেঞ্জ</button><button id="start">🦁 চিনি: পশুপাখি ও রং</button><button id="bdraw" style="background:#f0506e">🎨 ছবি আঁকি</button><button id="brun" style="background:#2fb463">🐰 দৌড়ের খেলা</button><button id="bcount" style="background:#f08a1c">🔢 গুনি</button><button id="bfish" style="background:#1fa8c9">🎣 মাছ ধরি</button><button id="bmore" style="background:#e0559b">🎲 আরও গেম</button><button id="bprof" style="background:#8e5cf0">👤 আমার প্রোফাইল</button></div>
+  </section>
+
+  <section id="game" class="hide">
+    <button class="back" onclick="show('home')">🏠 ফিরে যাও</button>
+    <div class="bar"><img id="av2" class="mini hide" alt=""><span id="n">১/৮</span><div class="track"><div class="fill" id="fill"></div></div><span id="sc">⭐ ০</span></div>
+    <div class="stage">
+      <div id="pic"></div>
+      <div class="q" id="q"></div>
+      <button class="say" id="say">🔊 শোনো</button>
+    </div>
+    <div class="opts" id="opts"></div>
+    <div class="msg" id="msg"></div>
+  </section>
+
+  <section id="end" class="hide">
+    <div class="big">🏆</div>
+    <h1 id="eh">দারুণ খেলেছ!</h1>
+    <div class="stars" id="stars"></div>
+    <p id="res"></p>
+    <div class="opts"><button id="again">আবার খেলি</button><button onclick="show('home')" style="background:#f08a1c">🏠 মূল পাতায় যাই</button></div>
+  </section>
+  <section id="fish" class="hide">
+    <button class="back" onclick="show('home')">🏠 ফিরে যাও</button>
+    <div class="bar"><span id="ft"></span><span id="fs"></span></div>
+    
+    <canvas id="fc" width="960" height="600"></canvas>
+    <div class="msg" id="fmsg"></div>
+    <div class="opts"><button id="fb" class="hide">🔁 আবার খেলি</button></div>
+  </section>
+
+  <section id="more" class="hide"><button class="back" onclick="show('home')">🏠 ফিরে যাও</button><h1>আরও গেম</h1><div class="opts" id="mo"></div></section>
+  <section id="gq" class="hide"><button class="back" onclick="show('more')">⬅️ ফিরে যাও</button><div class="bar"><span id="gqn"></span><div class="track"><div class="fill" id="gqf"></div></div><span id="gqs"></span></div><div class="stage"><div id="gqp" class="big"></div><div class="q" id="gqq"></div><button class="say" id="gqsay">🔊 শোনো</button></div><div class="opts" id="gqo"></div><div class="msg" id="gqm"></div></section>
+  <section id="mem" class="hide"><button class="back" onclick="show('more')">⬅️ ফিরে যাও</button><div class="bar"><span id="mmv"></span></div><div class="mgrid" id="mg"></div><div class="msg" id="mmsg"></div><div class="opts"><button id="mb" class="hide">🔁 আবার খেলি</button></div></section>
+  <section id="bal" class="hide"><button class="back" onclick="show('more')">⬅️ ফিরে যাও</button><div class="bar"><span id="bt"></span><span id="bs"></span></div><div class="stage" style="padding:8px"><div class="q" id="btg"></div></div><div class="barea" id="ba"></div><div class="opts"><button id="bb" class="hide">🔁 আবার খেলি</button></div></section>
+  <section id="mus" class="hide"><button class="back" onclick="show('more')">⬅️ ফিরে যাও</button><h1>সুরের খেলা 🎵</h1><p>রঙিন চাবিতে চাপ দাও!</p><div class="keys" id="ky"></div></section>
+
+  <section id="dly" class="hide">
+    <button class="back" onclick="show('home')">🏠 ফিরে যাও</button>
+    <h1>দৈনিক চ্যালেঞ্জ 🌍</h1><p>সারা পৃথিবীর সবাই আজ একই বোর্ড খেলছে!</p>
+    <div class="bar"><span id="dt"></span><span id="dcb"></span><span id="dsc"></span></div>
+    <div class="stage" style="padding:10px"><div class="q">এই ছবিগুলো ছুঁয়ে দাও</div><div id="dtg" class="big" style="font-size:4rem"></div></div>
+    <div class="mgrid" id="dg"></div>
+    <div class="msg" id="dmsg"></div>
+    <div class="opts"><button id="dgo" class="hide">🔁 আবার খেলি</button><button id="dsh" class="hide">📤 বন্ধুদের চ্যালেঞ্জ পাঠাও</button></div>
+  </section>
+
+  <section id="pf" class="hide">
+    <button class="back" onclick="show('home')">🏠 ফিরে যাও</button>
+    <h1>আমার প্রোফাইল</h1>
+    <div class="stage"><div class="av" id="pav"><img id="pimgx" class="hide" alt=""><span id="pavp">🐣</span></div><div class="pname" id="pn2"></div><div class="rank" id="rk"></div><div class="track pt"><div class="fill" id="xp"></div></div><p id="xpt"></p></div>
+    <div class="grid" id="stt"></div>
+    <h2>আমার ব্যাজ</h2>
+    <div class="grid g3" id="bdg"></div>
+  </section>
+
+  <section id="draw" class="hide">
+    <button class="back" onclick="show('home')">🏠 ফিরে যাও</button>
+    <h1>ছবি আঁকি 🎨</h1><p id="dtask">রং বেছে আঙুল দিয়ে আঁকো!</p>
+    <div id="pal" class="tools"></div>
+    <div class="tools"><button onclick="dsize=5">চিকন</button><button onclick="dsize=14">মোটা</button><button onclick="dcol='#ffffff'">⌫ মোছো</button><button onclick="clr()">🗑️ নতুন পাতা</button></div>
+    <canvas id="dc"></canvas>
+  </section>
+
+  <section id="run" class="hide">
+    <button class="back" onclick="show('home')">🏠 ফিরে যাও</button>
+    <div class="bar"><span id="rs"></span></div>
+    <canvas id="rc" width="480" height="220"></canvas>
+    <div class="msg" id="rmsg"></div>
+    <div class="opts"><button id="jb">⬆️ লাফ দাও</button></div>
+  </section>
+
+  <section id="count" class="hide">
+    <button class="back" onclick="show('home')">🏠 ফিরে যাও</button>
+    <div class="bar"><span id="cscore">⭐ ০</span></div>
+    <div class="stage"><div id="cpic" class="big" style="font-size:3rem;line-height:1.4"></div><div class="q">কয়টা আছে?</div><button class="say" id="csay">🔊 শোনো</button></div>
+    <div class="opts" id="copts"></div>
+    <div class="msg" id="cmsg"></div>
+  </section>
+</main>
+<script>
+var animals=[["🐶","কুকুর"],["🐱","বিড়াল"],["🐮","গরু"],["🐘","হাতি"],["🐯","বাঘ"],["🐒","বানর"],["🐑","ভেড়া"],["🐸","ব্যাঙ"],["🦆","হাঁস"],["🐓","মুরগি"],["🐟","মাছ"],["🐦","পাখি"]];
+var colors=[["লাল","#e53935"],["নীল","#1e88e5"],["হলুদ","#fdd835"],["সবুজ","#43a047"],["কমলা","#fb8c00"],["বেগুনি","#8e24aa"],["গোলাপি","#ec407a"],["কালো","#212121"]];
+var things=[["🍌","কলা","হলুদ"],["🍎","আপেল","লাল"],["🥕","গাজর","কমলা"],["🍇","আঙুর","বেগুনি"],["🐸","ব্যাঙ","সবুজ"],["🍅","টমেটো","লাল"],["🌽","ভুট্টা","হলুদ"],["🥒","শসা","সবুজ"]];
+var bn="০১২৩৪৫৬৭৮৯",TOTAL=8,i=0,score=0,tries=0,locked=false,cur=null;
+function d(x){return String(x).replace(/\d/g,function(c){return bn[c]})}
+function $(id){return document.getElementById(id)}
+function pick(a,n,not){var r=[],p=a.slice();p.sort(function(){return Math.random()-.5});for(var k=0;k<p.length&&r.length<n;k++){if(p[k]!==not)r.push(p[k])}return r}
+var AC=null,bnV=null;
+function sfx(k){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();var seq={ok:[[660,0],[880,.12],[1175,.24]],no:[[220,0],[180,.15]],jump:[[520,0],[760,.08]]}[k];seq.forEach(function(n){var o=AC.createOscillator(),g=AC.createGain();o.type=k==='no'?'sawtooth':'sine';o.frequency.value=n[0];g.gain.setValueAtTime(.2,AC.currentTime+n[1]);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+n[1]+.18);o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+n[1]);o.stop(AC.currentTime+n[1]+.2)})}catch(e){}}
+function findV(){try{bnV=speechSynthesis.getVoices().filter(function(v){return /^bn/i.test(v.lang)})[0]||null;$('vn').classList.toggle('hide',!!bnV)}catch(e){}}
+try{speechSynthesis.onvoiceschanged=findV}catch(e){}
+setTimeout(findV,1500);
+function speak(t){if(/সঠিক/.test(t)){sfx('ok');if(pname)t=pname+', '+t}else if(/চেষ্টা|গুনে দেখো|আহা/.test(t))sfx('no');try{var u=new SpeechSynthesisUtterance(t);if(bnV){u.voice=bnV;u.lang=bnV.lang}else u.lang='bn-BD';u.rate=.95;u.pitch=1.6;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function show(id){runOn=false;FS=null;GQ=null;BL=null;M=null;DC=null;["home","game","end","draw","run","count","pf","fish","more","gq","mem","bal","mus","dly"].forEach(function(s){$(s).classList.toggle("hide",s!==id)})}
+function colorOf(n){return colors.filter(function(c){return c[0]===n})[0]}
+function makeQ(){
+  var t=i%3,o,q;
+  if(t===0){var a=animals[Math.floor(Math.random()*animals.length)];
+    o=pick(animals,LV+1,a).map(function(x){return x[1]});o.push(a[1]);
+    cur={pic:'<div class="big">'+a[0]+'</div>',q:"এটা কোন প্রাণী?",ans:a[1],type:"text"};cur.opts=o}
+  else if(t===1){var c=colors[Math.floor(Math.random()*colors.length)];
+    o=pick(colors,LV+1,c).map(function(x){return x[0]});o.push(c[0]);
+    cur={pic:'<div class="dot" style="background:'+c[1]+'"></div>',q:"এটা কোন রং?",ans:c[0],type:"text",opts:o}}
+  else{var h=things[Math.floor(Math.random()*things.length)];
+    var others=pick(colors.filter(function(c){return c[0]!==h[2]}),LV+1).map(function(x){return x[0]});
+    o=others.concat([h[2]]);
+    cur={pic:'<div class="big">'+h[0]+'</div>',q:h[1]+"র রং কোনটা?",ans:h[2],type:"sw",opts:o}}
+  cur.opts.sort(function(){return Math.random()-.5});
+}
+function render(){
+  locked=false;tries=0;makeQ();
+  $("n").textContent=d(i+1)+"/"+d(TOTAL);
+  $("fill").style.width=(i/TOTAL*100)+"%";
+  $("sc").textContent="⭐ "+d(score);
+  $("pic").innerHTML=cur.pic;$("q").textContent=cur.q;$("msg").textContent="";
+  var box=$("opts");box.innerHTML="";
+  cur.opts.forEach(function(name){
+    var b=document.createElement("button");
+    if(cur.type==="sw"){b.className="sw";b.innerHTML='<i style="background:'+colorOf(name)[1]+'"></i>'+name}
+    else b.textContent=name;
+    b.onclick=function(){answer(b,name)};
+    box.appendChild(b);
+  });
+  speak(cur.q);
+}
+function answer(b,name){
+  if(locked)return;
+  if(name===cur.ans){
+    locked=true;b.classList.add("ok");
+    if(tries===0){score++;S.s++;saveS()}
+    $("sc").textContent="⭐ "+d(score);
+    $("msg").textContent="তোমার উত্তরটি সঠিক! 🎉";speak("তোমার উত্তরটি সঠিক! খুব ভালো!");
+    setTimeout(function(){i++;if(i>=TOTAL)finish();else render()},2600);
+  }else{
+    tries++;b.classList.add("no");b.disabled=true;
+    $("msg").textContent="আরেকবার চেষ্টা করো 💪";speak("আরেকবার চেষ্টা করো");
+  }
+}
+function finish(){
+  show("end");$('eh').textContent=pname?'দারুণ খেলেছ, '+pname+'!':'দারুণ খেলেছ!';
+  S.g++;S.q=Math.max(S.q,score);saveS();var up=score>=6&&LV<2;if(up){LV++;setLv()}var s=score>=7?3:score>=4?2:1;
+  $("stars").textContent="⭐".repeat(s);
+  $("res").textContent=TOTAL+"টার মধ্যে "+d(score)+"টা প্রথমবারেই ঠিক!"+(up?" 🎉 এবার "+LN[LV]+" লেভেল!":"");
+  speak("দারুণ খেলেছ");
+}
+function begin(){i=0;score=0;show("game");render()}
+var dc,dx,dcol='#e53935',dsize=8,drawing=false;
+function clr(){dx.fillStyle='#fff';dx.fillRect(0,0,dc.width,dc.height)}
+function initDraw(){dc=$('dc');dc.width=dc.parentNode.clientWidth;dc.height=340;dx=dc.getContext('2d');dx.lineCap='round';dx.lineJoin='round';clr();
+  function pos(e){var r=dc.getBoundingClientRect();return [(e.clientX-r.left)*dc.width/r.width,(e.clientY-r.top)*dc.height/r.height]}
+  dc.onpointerdown=function(e){drawing=true;var p=pos(e);dx.strokeStyle=dcol;dx.lineWidth=dsize;dx.beginPath();dx.moveTo(p[0],p[1]);dx.lineTo(p[0]+.1,p[1]);dx.stroke();dc.setPointerCapture(e.pointerId)};
+  dc.onpointermove=function(e){if(!drawing)return;var p=pos(e);dx.strokeStyle=dcol;dx.lineWidth=dsize;dx.lineTo(p[0],p[1]);dx.stroke()};
+  dc.onpointerup=dc.onpointercancel=function(){drawing=false}}
+colors.forEach(function(c){var b=document.createElement('button');b.className='c';b.style.background=c[1];b.setAttribute('aria-label',c[0]);b.onclick=function(){dcol=c[1];speak(c[0])};$('pal').appendChild(b)});
+
+var runOn=false,R=null,rx,fr=[['🍎','আপেল'],['🍌','কলা'],['🍇','আঙুর'],['🍊','কমলা'],['🍓','স্ট্রবেরি']];
+function startRun(){show('run');rx=$('rc').getContext('2d');$('rc').width=960;$('rc').height=440;R={y:0,vy:0,o:[],s:0,l:[5,3,2][LV],t:0,sp:[3,4,5.5][LV],over:false};runOn=true;$('rmsg').textContent='ফলে ছুঁয়ে নাম শোনো, কাঁটাগাছ টপকাও!';$('jb').textContent='⬆️ লাফ দাও';loop(R)}
+function jump(){if(!R||R.over)return startRun();if(R.y===0){R.vy=13;sfx('jump')}}
+function loop(r){if(!runOn||r!==R)return;
+  r.t++;r.vy-=.65;r.y=Math.max(0,r.y+r.vy);if(r.y===0)r.vy=0;
+  if(r.t%Math.max(45,[120,95,75][LV]-r.s*2)===0){if(Math.random()<[.35,.5,.6][LV])r.o.push({x:500,k:'r',e:'🌵',h:0});else{var f=fr[Math.floor(Math.random()*fr.length)];r.o.push({x:500,k:'f',e:f[0],n:f[1],h:Math.random()<.5?0:75})}}
+  r.o.forEach(function(o){o.x-=r.sp;if(!o.done&&Math.abs(o.x-60)<32&&Math.abs(r.y-o.h)<42){o.done=true;if(o.k==='r'){r.l--;speak('আহা')}else{r.s++;r.sp+=.12;sfx('jump');burst(r,o.x,156-o.h);speak(o.n)}}});
+  r.o=r.o.filter(function(o){return o.x>-40&&!(o.done&&o.k==='f')});
+  scene(r);
+  $('rs').textContent='⭐ '+d(r.s)+'   '+'❤️'.repeat(Math.max(0,r.l));
+  if(r.l<=0){r.over=true;runOn=false;S.g++;S.r=Math.max(S.r,r.s);S.s+=Math.floor(r.s/2);saveS();$('rmsg').textContent='খেলা শেষ! '+d(r.s)+'টা ফল ধরেছ 🎉';$('jb').textContent='🔁 আবার খেলি';speak('খুব ভালো খেলেছ');return}
+  requestAnimationFrame(function(){loop(r)})}
+function burst(r,x,y){r.p=r.p||[];for(var k=0;k<16;k++)r.p.push({x:x,y:y,vx:(Math.random()-.5)*6,vy:-Math.random()*4-1,l:32,c:['#ffd23f','#ff6fa5','#6ee7ff','#fff'][k%4]})}
+function scene(r){var c=rx,t=r.t,g,k;c.setTransform(2,0,0,2,0,0);
+  g=c.createLinearGradient(0,0,0,172);g.addColorStop(0,'#3d9bff');g.addColorStop(1,'#d9f4ff');c.fillStyle=g;c.fillRect(0,0,480,220);
+  g=c.createRadialGradient(410,48,4,410,48,56);g.addColorStop(0,'#fff8c2');g.addColorStop(.4,'rgba(255,230,120,.8)');g.addColorStop(1,'rgba(255,230,120,0)');c.fillStyle=g;c.fillRect(340,0,140,115);
+  c.fillStyle='rgba(255,255,255,.93)';for(k=0;k<3;k++){var cx=((k*200-t*(.35+k*.12))%640+640)%640-80,cy=34+k*26;[[0,0,16],[18,-8,20],[40,0,15]].forEach(function(p){c.beginPath();c.arc(cx+p[0],cy+p[1],p[2],0,7);c.fill()})}
+  [['#8fdc9b',140,16,.5,60],['#5cc477',156,10,1.2,45]].forEach(function(h){c.fillStyle=h[0];c.beginPath();c.moveTo(0,172);for(var x=0;x<=480;x+=8)c.lineTo(x,h[1]+Math.sin((x+t*h[3])/h[4])*h[2]);c.lineTo(480,172);c.fill()});
+  g=c.createLinearGradient(0,172,0,220);g.addColorStop(0,'#4ccf74');g.addColorStop(1,'#26914b');c.fillStyle=g;c.fillRect(0,172,480,48);
+  c.fillStyle='#8cf0a4';c.fillRect(0,172,480,4);c.fillStyle='rgba(255,255,255,.2)';for(k=0;k<9;k++)c.fillRect(((k*60-t*r.sp)%540+540)%540-30,196,32,5);
+  c.fillStyle='rgba(0,0,0,'+(.28-r.y/400)+')';c.beginPath();c.ellipse(63,176,Math.max(8,22-r.y/10),5,0,0,7);c.fill();
+  c.font='46px serif';c.save();c.translate(63,172-r.y-14);c.rotate(r.y>0?-r.vy*.025:Math.sin(t/3)*.06);if(pimg&&pimg.complete){c.save();c.beginPath();c.arc(0,-8,23,0,7);c.clip();c.drawImage(pimg,-23,-31,46,46);c.restore();c.lineWidth=3;c.strokeStyle='#fff';c.beginPath();c.arc(0,-8,23,0,7);c.stroke()}else c.fillText('🐰',-23,16);c.restore();
+  r.o.forEach(function(o){var by=156-o.h;if(o.k==='f'){var f=Math.sin((t+o.x)/9)*4;g=c.createRadialGradient(o.x,by+f,2,o.x,by+f,30);g.addColorStop(0,'rgba(255,245,160,.9)');g.addColorStop(1,'rgba(255,245,160,0)');c.fillStyle=g;c.fillRect(o.x-32,by+f-32,64,64);c.fillText(o.e,o.x-22,by+f+16)}else{c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(o.x,176,20,5,0,0,7);c.fill();c.fillText(o.e,o.x-22,172)}});
+  r.p=(r.p||[]).filter(function(p){return p.l>0});r.p.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.18;p.l--;c.globalAlpha=p.l/32;c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,3.5,0,7);c.fill()});c.globalAlpha=1}
+$('jb').onpointerdown=function(e){e.preventDefault();jump()};
+$('rc').onpointerdown=function(e){e.preventDefault();if(!R||R.over){startRun();return}var b=this.getBoundingClientRect(),x=(e.clientX-b.left)*480/b.width,y=(e.clientY-b.top)*220/b.height,hit=null;R.o.forEach(function(o){if(o.k==='f'&&!o.done&&Math.abs(x-o.x)<40&&Math.abs(y-(156-o.h))<40)hit=o});if(hit){hit.done=true;burst(R,hit.x,156-hit.h);R.s++;R.sp+=.12;sfx('jump');speak(hit.n)}else jump()};
+document.addEventListener('keydown',function(e){if(e.code==='Space'&&!$('run').classList.contains('hide')){e.preventDefault();jump()}});
+
+var cs=0,cn=0,clock=false;
+function startCount(){cs=0;show('count');countRound()}
+function countRound(){clock=false;cn=[1+Math.floor(Math.random()*5),1+Math.floor(Math.random()*9),6+Math.floor(Math.random()*10)][LV];var em=['🍎','⭐','🐥','🎈','🍪','🚗'][Math.floor(Math.random()*6)];
+  $('cpic').textContent=(em+' ').repeat(cn);$('cmsg').textContent='';$('cscore').textContent='⭐ '+d(cs);
+  var o=[cn];while(o.length<LV+2){var x=Math.max(1,cn+Math.floor(Math.random()*7)-3);if(o.indexOf(x)<0)o.push(x)}o.sort(function(){return Math.random()-.5});
+  var box=$('copts');box.innerHTML='';
+  o.forEach(function(n){var b=document.createElement('button');b.textContent=d(n);b.onclick=function(){
+    if(clock)return;
+    if(n===cn){clock=true;b.classList.add('ok');cs++;S.s++;S.c=Math.max(S.c,cs);saveS();if(cs%5===0&&LV<2){LV++;setLv()}$('cscore').textContent='⭐ '+d(cs);$('cmsg').textContent='তোমার উত্তরটি সঠিক! 🎉';speak('তোমার উত্তরটি সঠিক! '+d(cn));setTimeout(countRound,2600)}
+    else{b.classList.add('no');b.disabled=true;$('cmsg').textContent='আবার গুনে দেখো 💪';speak('আবার গুনে দেখো')}};box.appendChild(b)});
+  speak('কয়টা আছে?')}
+$('csay').onclick=function(){speak('কয়টা আছে?')};
+
+$('bdraw').onclick=function(){S.d++;saveS();show('draw');initDraw();var T=[['বৃত্ত ⭕','সূর্য ☀️','ফুল 🌸'],['ঘর 🏠','গাছ 🌳','নৌকা ⛵'],['হাতি 🐘','মাছ 🐟','বাগান 🌷']][LV],t='একটা '+T[Math.floor(Math.random()*3)]+' আঁকো!';$('dtask').textContent=t;speak(t.replace(/[^\u0980-\u09FF ]/g,''))};
+$('brun').onclick=startRun;
+$('bcount').onclick=startCount;
+
+var LV=0,LN=['সহজ','মাঝারি','কঠিন'];
+function setLv(){document.querySelectorAll('#lv button').forEach(function(b,k){b.classList.toggle('on',k===LV)});try{localStorage.setItem('lv',LV)}catch(e){}}
+document.querySelectorAll('#lv button').forEach(function(b,k){b.onclick=function(){LV=k;setLv();speak(LN[k]+' লেভেল')}});
+try{LV=+localStorage.getItem('lv')||0}catch(e){}
+setLv();
+var S={s:0,q:0,r:0,c:0,g:0,d:0};
+try{var sv=JSON.parse(localStorage.getItem('st')||'null');if(sv)for(var k in sv)S[k]=sv[k]}catch(e){}
+function saveS(){try{localStorage.setItem('st',JSON.stringify(S))}catch(e){}}
+var RK=[[0,'নতুন বন্ধু 🐣'],[10,'ছোট্ট শিক্ষার্থী 🐥'],[30,'মজার তারকা 🌟'],[70,'সুপার চ্যাম্পিয়ন 👑']];
+function renderPf(){var i=0;RK.forEach(function(r,k){if(S.s>=r[0])i=k});var nx=RK[i+1],lo=RK[i][0],hi=nx?nx[0]:lo+1;
+  $('pn2').textContent=pname||'আমার নাম';$('rk').textContent=RK[i][1];
+  $('pimgx').src=pdata||'';$('pimgx').classList.toggle('hide',!pdata);$('pavp').classList.toggle('hide',!!pdata);
+  $('xp').style.width=(nx?Math.min(100,(S.s-lo)/(hi-lo)*100):100)+'%';
+  $('xpt').textContent=nx?'পরের পদবি: '+nx[1]+' — আরও '+d(hi-S.s)+'টা তারা':'তুমি সবচেয়ে বড় চ্যাম্পিয়ন! 🎉';
+  $('stt').innerHTML=[['⭐',S.s,'মোট তারা'],['🎮',S.g,'খেলা শেষ করেছ'],['🦁',S.q+'/8','কুইজে সেরা'],['🐰',S.r,'দৌড়ে সেরা ফল']].map(function(c){return '<div class="cell">'+c[0]+'<b>'+d(c[1])+'</b>'+c[2]+'</div>'}).join('');
+  $('bdg').innerHTML=[['🥉',S.s>=1,'প্রথম তারা'],['🥈',S.s>=25,'২৫ তারা'],['🥇',S.s>=100,'১০০ তারা'],['🏃',S.r>=10,'দৌড়বীর'],['🎨',S.d>=1,'শিল্পী'],['🔢',S.c>=5,'গুনতে ওস্তাদ']].map(function(b){return '<div class="cell bd'+(b[1]?'':' off')+'">'+b[0]+'<small>'+b[2]+'</small></div>'}).join('')}
+$('bprof').onclick=function(){show('pf');renderPf()};
+var FS=null,fx,FF=[['🐟','ইলিশ'],['🐠','রঙিন মাছ'],['🐡','ফুলো মাছ'],['🦐','চিংড়ি'],['🦀','কাঁকড়া']];
+function fishNew(){var k=FF[Math.floor(Math.random()*FF.length)],dr=Math.random()<.5?1:-1;return{e:k[0],n:k[1],x:dr>0?-30:510,y:70+Math.random()*180,v:dr*(.8+Math.random()*.8)*[1,1.6,2.4][LV],ph:Math.random()*6}}
+function pickT(){if(!FS)return;var q;do{q=FS.fish[Math.floor(Math.random()*FS.fish.length)]}while(q===FS.tf&&FS.fish.length>1);FS.tf=q;FS.tg=q.n;return;$('ftg').textContent='🎯 '+FS.tg+' ধরো!';speak(FS.tg+' ধরো')}
+function startFish(){show('fish');fx=$('fc').getContext('2d');var r=FS={fish:[],sc:0,end:Date.now()+40000,p:[],t:0,over:false};for(var i=0;i<[4,6,8][LV];i++){var f=fishNew();f.x=Math.random()*480;r.fish.push(f)}pickT();$('fb').classList.add('hide');$('fmsg').textContent='';floop(r)}
+function floop(r){if(FS!==r)return;var c=fx,t=++r.t,left=Math.ceil((r.end-Date.now())/1000),g,k;
+  if(left<=0){r.over=true;$('ft').textContent='⏱️ ০';$('fmsg').textContent='সময় শেষ! তুমি '+d(r.sc)+'টা মাছ ধরেছ 🎉';$('fb').classList.remove('hide');S.g++;saveS();speak('সময় শেষ');return}
+  $('ft').textContent='⏱️ '+d(left);$('fs').textContent='🎣 '+d(r.sc);
+  c.setTransform(2,0,0,2,0,0);c.fillStyle='#d9f4ff';c.fillRect(0,0,480,300);
+  g=c.createLinearGradient(0,36,0,300);g.addColorStop(0,'#62d3ff');g.addColorStop(1,'#0a5aa6');c.fillStyle=g;c.beginPath();c.moveTo(0,300);for(k=0;k<=480;k+=10)c.lineTo(k,38+Math.sin((k+t*2)/22)*3);c.lineTo(480,300);c.fill();
+  c.fillStyle='#f2d48b';c.fillRect(0,284,480,16);c.font='34px serif';[50,230,410].forEach(function(x){c.fillText('🌿',x,290)});
+  c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.5;for(k=0;k<8;k++){c.beginPath();c.arc((k*61+30)%480,280-((t*.6+k*47)%240),3+k%3,0,7);c.stroke()}
+  c.font='40px serif';r.fish.forEach(function(f){f.x+=f.v;f.ph+=.05;if((f.v>0&&f.x>520)||(f.v<0&&f.x<-40)){var o=fishNew();f.x=o.x;f.y=o.y;f.v=o.v}c.save();c.translate(f.x,f.y+Math.sin(f.ph)*8);c.scale(f.v>0?-1:1,1);if(f===r.tf&&Math.sin(t/7)>0){var gg=c.createRadialGradient(0,0,2,0,0,36);gg.addColorStop(0,'rgba(255,30,30,.9)');gg.addColorStop(1,'rgba(255,30,30,0)');c.fillStyle=gg;c.fillRect(-38,-38,76,76);c.fillStyle='#ff1f1f';c.beginPath();c.arc(0,-28,6,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke()}c.fillText(f.e,-20,14);c.restore()});
+  r.p=r.p.filter(function(p){return p.l>0});r.p.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.l--;c.globalAlpha=p.l/30;c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,3.5,0,7);c.fill()});c.globalAlpha=1;
+  requestAnimationFrame(function(){floop(r)})}
+$('fc').onpointerdown=function(e){var r=FS;if(!r||r.over)return;var b=this.getBoundingClientRect(),x=(e.clientX-b.left)*480/b.width,y=(e.clientY-b.top)*300/b.height,hit=null;r.fish.forEach(function(f){if(Math.abs(x-f.x)<34&&Math.abs(y-(f.y+Math.sin(f.ph)*8))<34)hit=f});if(!hit)return;speak(hit.n);
+  if(hit===r.tf){r.sc++;S.s++;saveS();sfx('ok');for(var k=0;k<16;k++)r.p.push({x:hit.x,y:hit.y,vx:(Math.random()-.5)*6,vy:-Math.random()*4,l:30,c:['#fff','#ffd23f','#6ee7ff'][k%3]});var o=fishNew();r.tf=null;hit.e=o.e;hit.n=o.n;hit.x=o.x;hit.y=o.y;hit.v=o.v;$('fmsg').textContent='বাহ! ধরে ফেলেছ! 🎉';setTimeout(function(){if(FS===r&&!r.over)pickT()},1300)}
+  else{sfx('no');$('fmsg').textContent='এটা '+hit.n+' — আরেকটা খুঁজে দেখো 👀'}};
+$('bfish').onclick=startFish;$('fb').onclick=startFish;
+var GQ=null,BL=null,M=null,TOT=8;
+function rnd(){return Math.random()-.5}
+function p1(a){return a[Math.floor(Math.random()*a.length)]}
+function speakEn(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function gqStart(gen){show('gq');GQ={i:0,sc:0,gen:gen};gqNext()}
+function gqNext(){var g=GQ;if(g.i>=TOT){$('gqm').textContent='শেষ! '+d(g.sc)+'/'+d(TOT)+' প্রথমবারেই ঠিক 🎉';$('gqo').innerHTML='';var rb=document.createElement('button');rb.textContent='🔁 আবার খেলি';rb.onclick=function(){gqStart(g.gen)};$('gqo').appendChild(rb);S.g++;saveS();speak('দারুণ খেলেছ');return}
+  var c=g.c=g.gen();g.t=0;g.lock=false;var o=[c.ans].concat(c.pool.filter(function(x){return x!==c.ans}).sort(rnd).slice(0,LV+1)).sort(rnd);
+  $('gqn').textContent=d(g.i+1)+'/'+d(TOT);$('gqf').style.width=g.i/TOT*100+'%';$('gqs').textContent='⭐ '+d(g.sc);$('gqp').style.fontSize=c.fs||'6rem';$('gqp').textContent=c.pic;$('gqq').textContent=c.q;$('gqm').textContent='';
+  var box=$('gqo');box.innerHTML='';o.forEach(function(x){var b=document.createElement('button');b.textContent=x;b.onclick=function(){gqAns(b,x)};box.appendChild(b)});speak(c.say||c.q)}
+function gqAns(b,x){var g=GQ;if(g.lock)return;if(x===g.c.ans){g.lock=true;b.classList.add('ok');if(!g.t){g.sc++;S.s++;saveS()}$('gqm').textContent='তোমার উত্তরটি সঠিক! 🎉';speak('তোমার উত্তরটি সঠিক!');if(g.c.en)setTimeout(function(){speakEn(g.c.ans)},1600);g.i++;setTimeout(function(){if(GQ===g)gqNext()},g.c.en?3000:2400)}else{g.t++;b.classList.add('no');b.disabled=true;$('gqm').textContent='আরেকবার চেষ্টা করো 💪';speak('আরেকবার চেষ্টা করো')}}
+$('gqsay').onclick=function(){if(GQ&&GQ.c)speak(GQ.c.say||GQ.c.q)};
+var LW=[['🥭','আম','আ'],['🐟','মাছ','ম'],['🐘','হাতি','হ'],['🌸','ফুল','ফ'],['🏠','ঘর','ঘ'],['🐦','পাখি','প'],['🌙','চাঁদ','চ'],['🍌','কলা','ক'],['🎈','বেলুন','ব'],['🍉','তরমুজ','ত']],LT='অআইউএকখগঘচছজটডতদনপফবমরলসহ'.split(''),SH=[['⭕','বৃত্ত'],['🔺','ত্রিভুজ'],['🟦','বর্গ'],['⭐','তারা'],['❤️','হৃদয়'],['🔶','হীরা']],AS=[['🐶','কুকুর','ঘেউ ঘেউ'],['🐱','বিড়াল','মিউ মিউ'],['🐮','গরু','হাম্বা হাম্বা'],['🐑','ভেড়া','ব্যা ব্যা'],['🐓','মুরগি','কক কক'],['🦆','হাঁস','প্যাক প্যাক'],['🐸','ব্যাঙ','ঘ্যাঙর ঘ্যাঙর']],SE=[{pic:'🌧️',q:'এটা কোন ঋতু?',ans:'বর্ষা'},{pic:'❄️',q:'এটা কোন ঋতু?',ans:'শীত'},{pic:'☀️',q:'এটা কোন ঋতু?',ans:'গ্রীষ্ম'},{pic:'🌸',q:'এটা কোন ঋতু?',ans:'বসন্ত'},{pic:'🌙',q:'এখন কী?',ans:'রাত',pool:['দিন','রাত']},{pic:'🌞',q:'এখন কী?',ans:'দিন',pool:['দিন','রাত']}],EN=[['🍎','Apple'],['🐶','Dog'],['🐱','Cat'],['🐘','Elephant'],['🚗','Car'],['🌞','Sun'],['🐟','Fish'],['🍌','Banana'],['🏠','House'],['📚','Book']];
+function gL(){var w=p1(LW);return{pic:w[0],fs:'5rem',q:w[1]+' — কোন বর্ণ দিয়ে শুরু?',ans:w[2],pool:LT}}
+function gS(){var s=p1(SH);return{pic:s[0],q:'এটার নাম কী?',ans:s[1],pool:SH.map(function(x){return x[1]})}}
+function gM(){var m=[4,9,15][LV],a=1+Math.floor(Math.random()*m),b=1+Math.floor(Math.random()*m),sub=LV>0&&Math.random()<.4;if(sub&&b>a){var t=a;a=b;b=t}var n=sub?a-b:a+b,pool=[];for(var k=Math.max(0,n-3);k<=n+3;k++)pool.push(d(k));return{pic:(a<=6&&b<=6&&!sub)?'🍎'.repeat(a)+' ➕ '+'🍎'.repeat(b):d(a)+(sub?' ➖ ':' ➕ ')+d(b),fs:'3rem',q:'কত হলো?',ans:d(n),pool:pool}}
+function gA(){var s=p1(AS);return{pic:'🔊',q:'এটা কোন প্রাণীর ডাক?',say:s[2]+'। এটা কোন প্রাণীর ডাক?',ans:s[1],pool:AS.map(function(x){return x[1]})}}
+function gE(){var s=p1(SE);return{pic:s.pic,q:s.q,ans:s.ans,pool:s.pool||['গ্রীষ্ম','বর্ষা','শীত','বসন্ত','শরৎ']}}
+function gN(){var e=p1(EN);return{pic:e[0],q:'ইংরেজিতে এটা কী?',ans:e[1],pool:EN.map(function(x){return x[1]}),en:1}}
+
+function startMem(){show('mem');var n=[4,6,8][LV],em=['🐶','🐱','🐘','🍎','🚗','🌞','🐟','🎈','🍌','🦆'].sort(rnd).slice(0,n);M={a:null,lock:false,found:0,mv:0,n:n};var g=$('mg');g.innerHTML='';em.concat(em).sort(rnd).forEach(function(e){var b=document.createElement('button');b.className='mc';b.textContent='❓';b.onclick=function(){flip(b,e)};g.appendChild(b)});$('mmv').textContent='চাল: ০';$('mmsg').textContent='';$('mb').classList.add('hide')}
+function flip(b,e){var m=M;if(!m||m.lock||b.classList.contains('up'))return;b.classList.add('up');b.textContent=e;if(!m.a){m.a={b:b,e:e};return}m.mv++;$('mmv').textContent='চাল: '+d(m.mv);var a=m.a;m.a=null;if(a.e===e){m.found++;sfx('ok');if(m.found===m.n){$('mmsg').textContent='সব জোড়া মিলেছে! 🎉';speak('দারুণ! তোমার উত্তরটি সঠিক');$('mb').classList.remove('hide');S.s+=2;S.g++;saveS()}}else{m.lock=true;setTimeout(function(){a.b.classList.remove('up');a.b.textContent='❓';b.classList.remove('up');b.textContent='❓';m.lock=false},800)}}
+$('mb').onclick=startMem;
+
+function balT(r){$('btg').innerHTML='🎯 <span style="display:inline-block;width:28px;height:28px;border-radius:50%;vertical-align:middle;border:3px solid #1f2a44;background:'+r.tg[1]+'"></span> '+r.tg[0];speak(r.tg[0]+' বেলুন ফাটাও')}
+function startBal(){show('bal');var r=BL={sc:0,end:Date.now()+30000,over:false,tg:p1(colors.slice(0,7))};$('ba').innerHTML='';$('bb').classList.add('hide');balT(r);balLoop(r)}
+function balLoop(r){if(BL!==r)return;var left=Math.ceil((r.end-Date.now())/1000),area=$('ba');$('bt').textContent='⏱️ '+d(Math.max(0,left));$('bs').textContent='🎈 '+d(r.sc);
+  if(left<=0){r.over=true;area.innerHTML='';$('btg').textContent='শেষ! '+d(r.sc)+'টা ফাটিয়েছ 🎉';$('bb').classList.remove('hide');S.g++;S.s+=Math.floor(r.sc/3);saveS();return}
+  var c=Math.random()<.4?r.tg:p1(colors.slice(0,7)),b=document.createElement('button');b.className='bl';b.style.background=c[1];b.style.left=Math.random()*(area.clientWidth-64)+'px';b.style.animationDuration=[4.5,3.7,2.9][LV]+'s';
+  b.onpointerdown=function(){if(r.over)return;b.remove();if(c===r.tg){r.sc++;sfx('ok');if(r.sc%4===0){r.tg=p1(colors.slice(0,7));balT(r)}else speak(c[0])}else sfx('no')};b.addEventListener('animationend',function(){b.remove()});area.appendChild(b);
+  setTimeout(function(){balLoop(r)},[900,650,450][LV])}
+$('bb').onclick=startBal;
+
+function tone(f){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();var o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.3,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.9);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.95)}catch(e){}}
+['#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa','#ec407a','#26c6da'].forEach(function(c,i){var b=document.createElement('button');b.style.background=c;b.textContent=['সা','রে','গা','মা','পা','ধা','নি','সা'][i];b.onpointerdown=function(){tone([262,294,330,349,392,440,494,523][i])};$('ky').appendChild(b)});
+
+[['🔤 বাংলা বর্ণমালা',function(){gqStart(gL)},'#2d7ff9'],['🔷 আকার চেনা',function(){gqStart(gS)},'#8e5cf0'],['➕ যোগ-বিয়োগ',function(){gqStart(gM)},'#f0506e'],['🔊 ডাক শুনে চেনা',function(){gqStart(gA)},'#2fb463'],['🌦️ ঋতু ও দিন-রাত',function(){gqStart(gE)},'#f0a81c'],['🇬🇧 ইংরেজি শব্দ',function(){gqStart(gN)},'#1fa8c9'],['🧠 জোড়া মেলাও',startMem,'#e0559b'],['🎈 বেলুন ফাটাও',startBal,'#f08a1c'],['🎵 সুরের খেলা',function(){show('mus')},'#7a4ae0']].forEach(function(m){var b=document.createElement('button');b.textContent=m[0];b.style.background=m[2];b.onclick=m[1];$('mo').appendChild(b)});
+$('bmore').onclick=function(){show('more')};
+var DC=null,DY=Math.floor(Date.now()/864e5),DS={last:0,streak:0,day:0,best:0},DE=['🍎','🍌','🍇','🍓','🐶','🐱','🐸','🦆','🐟','🌞','🚗','🎈','⭐','🍉','🐘'];
+try{var ds=JSON.parse(localStorage.getItem('ds')||'null');if(ds)DS=ds}catch(e){}
+function saveD(){try{localStorage.setItem('ds',JSON.stringify(DS))}catch(e){}}
+function dLabel(){$('bdaily').textContent='🌍 দৈনিক চ্যালেঞ্জ'+(DS.streak&&DS.last>=DY-1?'  🔥'+d(DS.streak):'')}
+dLabel();
+function srng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuf(a,R){for(var i=a.length-1;i>0;i--){var j=Math.floor(R()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a}
+function dBoard(r){var R=srng(DY*997+r*31),big=r>=3,n=big?16:9,k=big?3+Math.floor(R()*2):2+Math.floor(R()*2),e=shuf(DE.slice(),R),t=e[0],o=e.slice(1,big?8:5),c=[];for(var i=0;i<n;i++)c.push(i<k?t:o[Math.floor(R()*o.length)]);return{t:t,cells:shuf(c,R),k:k,n:n}}
+function startDaily(){show('dly');DC={r:0,sc:0,combo:0,end:Date.now()+45000,over:false};$('dgo').classList.add('hide');$('dsh').classList.add('hide');$('dmsg').textContent='';dRound();dTick(DC)}
+function dRound(){var b=DC.b=dBoard(DC.r),g=$('dg');DC.left=b.k;$('dtg').textContent=b.t;g.innerHTML='';g.style.gridTemplateColumns='repeat('+(b.n===9?3:4)+',1fr)';b.cells.forEach(function(e){var x=document.createElement('button');x.className='mc';x.textContent=e;x.onpointerdown=function(){dTap(x,e)};g.appendChild(x)})}
+function dTap(x,e){var c=DC;if(!c||c.over||x.disabled)return;if(e===c.b.t){x.disabled=true;x.style.opacity='.15';c.combo++;c.sc+=10*(1+Math.floor(c.combo/5));sfx('jump');if(--c.left===0){c.r++;dRound()}}else{c.combo=0;c.end-=2000;sfx('no');x.classList.add('no');setTimeout(function(){x.classList.remove('no')},400)}}
+function dTick(c){if(DC!==c)return;var left=Math.ceil((c.end-Date.now())/1000);if(left<=0)return dEnd(c);$('dt').textContent='⏱️ '+d(left);$('dsc').textContent='⭐ '+d(c.sc);$('dcb').textContent=c.combo>1?'🔥 কম্বো '+d(c.combo):'';setTimeout(function(){dTick(c)},100)}
+function dEnd(c){c.over=true;$('dt').textContent='⏱️ ০';if(DS.last!==DY){DS.streak=DS.last===DY-1?DS.streak+1:1;DS.last=DY}if(DS.day!==DY){DS.day=DY;DS.best=0}DS.best=Math.max(DS.best,c.sc);saveD();dLabel();lbPost();S.g++;S.s+=Math.floor(c.sc/50);saveS();$('dmsg').textContent='স্কোর '+d(c.sc)+' • আজকের সেরা '+d(DS.best)+' • 🔥 '+d(DS.streak)+' দিনের ধারা';$('dgo').classList.remove('hide');$('dsh').classList.remove('hide');speak('দারুণ খেলেছ')}
+function dShare(){var t='🐦 টুনটুনির খেলাঘর — দৈনিক চ্যালেঞ্জ #'+d(DY-20790)+'\n⭐ '+d(DS.best)+'   🔥 '+d(DS.streak)+' দিনের ধারা\nপারবে আমাকে হারাতে?',u='https://claude.ai/artifact/3YuAArZM5FyC7LzoyVkAfs';try{if(navigator.share){navigator.share({text:t,url:u}).catch(function(){});return}}catch(e){}try{navigator.clipboard.writeText(t+'\n'+u).then(function(){$('dmsg').textContent='কপি হয়েছে! বন্ধুকে পাঠাও 📋'},function(){$('dmsg').textContent=t})}catch(e){$('dmsg').textContent=t}}
+$('bdaily').onclick=startDaily;$('dgo').onclick=startDaily;$('dsh').onclick=dShare;
+var pname='',pdata='',pimg=null;
+function sethi(){$('hi').textContent=pname?'হ্যালো, '+pname+'! 👋':'নাম আর ছবি দিলে খেলা আরও মজার হবে'}
+function savep(){try{localStorage.setItem('pn',pname);localStorage.setItem('pp',pdata)}catch(e){}}
+function applyp(){$('nm').value=pname;sethi();['av','av2'].forEach(function(id){var im=$(id);if(pdata){im.src=pdata;im.classList.remove('hide')}else im.classList.add('hide')});$('avp').classList.toggle('hide',!!pdata);if(pdata){pimg=new Image();pimg.src=pdata}else pimg=null}
+try{pname=localStorage.getItem('pn')||'';pdata=localStorage.getItem('pp')||''}catch(e){}
+applyp();
+$('nm').oninput=function(){pname=this.value.trim();savep();sethi()};
+$('ph').onchange=function(){var f=this.files[0];if(!f)return;var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var c=document.createElement('canvas');c.width=c.height=240;var s=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,240,240);pdata=c.toDataURL('image/jpeg',.82);URL.revokeObjectURL(u);savep();applyp();speak((pname?pname+', ':'')+'কী সুন্দর ছবি!')};im.src=u};
+var DB=null,UID=null;
+function lbPost(){if(DB&&UID&&DS.day===DY)DB.collection('scores').doc(UID).set({name:(pname||'বন্ধু').slice(0,14),score:DS.best,day:DY,streak:DS.streak}).catch(function(){})}
+function lbShow(){var m=$('lbm'),l=$('lbl');l.innerHTML='';if(!DB){m.textContent='লিডারবোর্ড শুধু সাইন-ইন করা সদস্যদের জন্য পাওয়া যায়।';return}
+  m.textContent='লোড হচ্ছে…';var tm=setTimeout(function(){m.textContent='লোড করা গেল না'},10000);
+  DB.collection('scores').where('day','==',DY).limit(100).get().then(function(s){clearTimeout(tm);var a=s.docs.map(function(x){return x.data()}).sort(function(x,y){return y.score-x.score}).slice(0,10);m.textContent=a.length?'':'আজ এখনো কেউ খেলেনি। প্রথম হও! 🥇';a.forEach(function(r,i){var li=document.createElement('li');li.textContent=(['🥇','🥈','🥉'][i]||'')+' '+String(r.name||'বন্ধু')+' — '+d(r.score)+' ⭐';l.appendChild(li)})}).catch(function(){clearTimeout(tm);m.textContent='লোড করা গেল না'})}
+(function(){var sec=document.createElement('section');sec.id='lb';sec.className='hide';sec.innerHTML='<button class="back">🏠 ফিরে যাও</button><h1>আজকের লিডারবোর্ড 🏆</h1><div class="stage"><p id="lbm"></p><ol id="lbl" style="text-align:left;font-size:1.2rem;padding-left:1.8rem"></ol></div>';document.querySelector('main').appendChild(sec);sec.querySelector('.back').onclick=function(){show('home')};
+  var _s=show;show=function(id){_s(id);sec.classList.toggle('hide',id!=='lb')};
+  var b=document.createElement('button');b.id='bleader';b.textContent='🏆 লিডারবোর্ড';b.style.background='#c9951a';b.onclick=function(){show('lb');lbShow()};$('bdaily').after(b)})();
+try{if(window.claude&&claude.use)(async function(){var db=await claude.use('db'),us=await claude.use('user');if(db&&us){DB=db;UID=await us.id()}})().catch(function(){})}catch(e){}
+$("start").onclick=begin;$("again").onclick=begin;
+$("say").onclick=function(){speak(cur.q)};
+
+/* ===== ভাষা (i18n): নতুন ভাষা যোগ করতে LANGS-এ একটা লাইন আর ROWS-এ একটা কলাম দিন ===== */
+var LANGS={bn:{n:'বাংলা',v:'bn-BD',i:0,dg:'০১২৩৪৫৬৭৮৯'},en:{n:'English',v:'en-US',i:1,dg:'0123456789'},hi:{n:'हिन्दी',v:'hi-IN',i:2,dg:'0123456789'}};
+var ROWS=[['টুনটুনির খেলাঘর','Tuntuni’s Playhouse','टुनटुनी का खेलघर'],['খেলতে খেলতে শিখি!','Learn while you play!','खेलते-खेलते सीखो!'],['নাম আর ছবি দিলে খেলা আরও মজার হবে','Add your name and photo for more fun','नाम और फोटो डालो, खेल और मज़ेदार होगा'],['তোমার নাম লেখো','Your name','तुम्हारा नाम'],
+['🌱 সহজ','🌱 Easy','🌱 आसान'],['🌟 মাঝারি','🌟 Medium','🌟 मध्यम'],['🔥 কঠিন','🔥 Hard','🔥 कठिन'],
+['🦁 চিনি: পশুপাখি ও রং','🦁 Animals & Colors','🦁 जानवर और रंग'],['🎨 ছবি আঁকি','🎨 Draw','🎨 चित्र बनाओ'],['🐰 দৌড়ের খেলা','🐰 Run Game','🐰 दौड़ का खेल'],['🔢 গুনি','🔢 Counting','🔢 गिनती'],['🎣 মাছ ধরি','🎣 Catch Fish','🎣 मछली पकड़ो'],['🌍 দৈনিক চ্যালেঞ্জ','🌍 Daily Challenge','🌍 रोज़ की चुनौती'],['🎲 আরও গেম','🎲 More Games','🎲 और खेल'],['🏆 লিডারবোর্ড','🏆 Leaderboard','🏆 लीडरबोर्ड'],['👤 আমার প্রোফাইল','👤 My Profile','👤 मेरी प्रोफ़ाइल'],['⚙️ সেটিংস','⚙️ Settings','⚙️ सेटिंग्स'],['ভাষা বেছে নাও','Choose language','भाषा चुनो'],
+['🏠 ফিরে যাও','🏠 Back','🏠 वापस'],['⬅️ ফিরে যাও','⬅️ Back','⬅️ वापस'],['🔊 শোনো','🔊 Listen','🔊 सुनो'],
+['তোমার উত্তরটি সঠিক! 🎉','Correct! 🎉','सही जवाब! 🎉'],['তোমার উত্তরটি সঠিক!','Correct!','सही जवाब!'],['আরেকবার চেষ্টা করো 💪','Try again 💪','फिर से कोशिश करो 💪'],['আরেকবার চেষ্টা করো','Try again','फिर से कोशिश करो'],['বাহ! ধরে ফেলেছ! 🎉','Caught it! 🎉','पकड़ लिया! 🎉'],['দারুণ খেলেছ!','Great job!','बहुत अच्छा खेला!'],['দারুণ খেলেছ','Great job','बहुत अच्छा खेला'],['🔁 আবার খেলি','🔁 Play again','🔁 फिर खेलो'],['আবার খেলি','Play again','फिर खेलो'],['🏠 মূল পাতায় যাই','🏠 Home','🏠 होम'],
+['এটা কোন প্রাণী?','Which animal is this?','यह कौन सा जानवर है?'],['এটা কোন রং?','What color is this?','यह कौन सा रंग है?'],['এটা কোন ঋতু?','Which season is this?','यह कौन सा मौसम है?'],['এখন কী?','Day or night?','दिन या रात?'],['এটার নাম কী?','What shape is this?','यह कौन सी आकृति है?'],['কত হলো?','What is the answer?','जवाब क्या है?'],['কয়টা আছে?','How many are there?','कितने हैं?'],['ইংরেজিতে এটা কী?','What is this in English?','इसे अंग्रेज़ी में क्या कहते हैं?'],
+['লাল','Red','लाल'],['নীল','Blue','नीला'],['হলুদ','Yellow','पीला'],['সবুজ','Green','हरा'],['কমলা','Orange','नारंगी'],['বেগুনি','Purple','बैंगनी'],['গোলাপি','Pink','गुलाबी'],['কালো','Black','काला'],
+['কুকুর','Dog','कुत्ता'],['বিড়াল','Cat','बिल्ली'],['গরু','Cow','गाय'],['হাতি','Elephant','हाथी'],['বাঘ','Tiger','बाघ'],['বানর','Monkey','बंदर'],['ভেড়া','Sheep','भेड़'],['ব্যাঙ','Frog','मेंढक'],['হাঁস','Duck','बत्तख'],['মুরগি','Hen','मुर्गी'],['মাছ','Fish','मछली'],['পাখি','Bird','चिड़िया'],['ইলিশ','Hilsa','हिल्सा'],['রঙিন মাছ','Colorful fish','रंगीन मछली'],['ফুলো মাছ','Puffer fish','फुगु मछली'],['চিংড়ি','Shrimp','झींगा'],['কাঁকড়া','Crab','केकड़ा'],
+['বর্ষা','Monsoon','बरसात'],['শীত','Winter','सर्दी'],['গ্রীষ্ম','Summer','गर्मी'],['বসন্ত','Spring','वसंत'],['শরৎ','Autumn','शरद'],['দিন','Day','दिन'],['রাত','Night','रात'],
+['বৃত্ত','Circle','वृत्त'],['ত্রিভুজ','Triangle','त्रिभुज'],['বর্গ','Square','वर्ग'],['তারা','Star','तारा'],['হৃদয়','Heart','दिल'],['হীরা','Diamond','हीरा'],
+['আমার প্রোফাইল','My Profile','मेरी प्रोफ़ाइल'],['আমার ব্যাজ','My Badges','मेरे बैज'],['আরও গেম','More Games','और खेल'],['আজকের লিডারবোর্ড 🏆','Today’s Leaderboard 🏆','आज का लीडरबोर्ड 🏆'],['⬆️ লাফ দাও','⬆️ Jump','⬆️ कूदो'],['ছবি আঁকি 🎨','Draw 🎨','चित्र बनाओ 🎨'],['রং বেছে আঙুল দিয়ে আঁকো!','Pick a color and draw!','रंग चुनो और बनाओ!'],['চিকন','Thin','पतला'],['মোটা','Thick','मोटा'],['⌫ মোছো','⌫ Erase','⌫ मिटाओ'],['🗑️ নতুন পাতা','🗑️ New page','🗑️ नया पन्ना']];
+var TR={};Object.keys(LANGS).forEach(function(k){if(k==='bn')return;TR[k]={};ROWS.forEach(function(r){if(r[LANGS[k].i])TR[k][r[0]]=r[LANGS[k].i]})});
+var LG='bn';try{LG=localStorage.getItem('lg')||'bn'}catch(e){}if(!LANGS[LG])LG='bn';
+function tr(s){var t=TR[LG];return(t&&t[s]!==undefined)?t[s]:s}
+var ORIG=new WeakMap();
+function trNode(n){if(n.nodeType!==3||!n.parentNode||/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName))return;var src=ORIG.has(n)?ORIG.get(n):n.nodeValue;ORIG.set(n,src);var k=src.trim();if(!k)return;var o=src.replace(k,tr(k));if(n.nodeValue!==o)n.nodeValue=o}
+function trAll(root){var w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT),n,a=[];while(n=w.nextNode())a.push(n);a.forEach(trNode)}
+function applyLang(){bn=LANGS[LG].dg;document.documentElement.lang=LG;document.title=tr('টুনটুনির খেলাঘর');$('nm').placeholder=tr('তোমার নাম লেখো');trAll()}
+var _sp=speak;speak=function(t){if(LG==='bn')return _sp(t);if(/সঠিক/.test(t))sfx('ok');else if(/চেষ্টা|গুনে দেখো|আহা/.test(t))sfx('no');try{var u=new SpeechSynthesisUtterance(tr(t));u.lang=LANGS[LG].v;var v=speechSynthesis.getVoices().filter(function(x){return x.lang.toLowerCase().indexOf(LG)===0})[0];if(v)u.voice=v;u.rate=.95;u.pitch=1.6;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+(function(){var ss=document.createElement('section');ss.id='set';ss.className='hide';ss.innerHTML='<button class="back">⬅️ ফিরে যাও</button><h1>⚙️ সেটিংস</h1><div class="stage"><p>ভাষা বেছে নাও</p><div class="opts" id="ll"></div></div>';document.querySelector('main').appendChild(ss);ss.querySelector('.back').onclick=function(){show('home')};
+  var bs={};function mark(){Object.keys(bs).forEach(function(k){bs[k].style.outline=k===LG?'4px solid #fff':'none'})}
+  Object.keys(LANGS).forEach(function(k){var b=document.createElement('button');b.textContent=LANGS[k].n;b.onclick=function(){LG=k;try{localStorage.setItem('lg',k)}catch(e){}applyLang();mark()};bs[k]=b;$('ll').appendChild(b)});mark();
+  var _s2=show;show=function(id){_s2(id);ss.classList.toggle('hide',id!=='set')};
+  var sb=document.createElement('button');sb.textContent='⚙️ সেটিংস';sb.style.background='#4b5a8f';sb.onclick=function(){show('set')};$('bleader').after(sb);
+  new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(x){if(x.nodeType===3)trNode(x);else if(x.nodeType===1)trAll(x)})})}).observe(document.body,{childList:true,subtree:true});
+  applyLang()})();
+</script>
+</body>
+</html>
